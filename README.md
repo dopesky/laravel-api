@@ -1,47 +1,56 @@
 # @dopesky/laravel-api
 
-A Laravel 13 API starter kit. Its Composer package name is `dopesky/laravel-api`.
+A Laravel 13 starter kit for building versioned JSON APIs without a frontend
+or Node.js. It includes Pest, Laravel Pint and Larastan at level 10.
 
-## Local setup
+## Create a project
 
-Use PHP 8.4 or newer for development (Pest 5 requires it), Composer 2 and
-PDO SQLite. No Node.js installation is needed.
+You'll need PHP 8.4.1 or newer, Composer 2 and the PDO SQLite extension.
 
-From a fresh checkout of the monorepo:
+Install the latest `main` branch directly from GitHub into a new directory
+called `my-api`:
 
 ```sh
-cd backend/laravel/startup
-composer setup
+composer create-project --prefer-dist \
+  --repository='{"type":"vcs","url":"https://github.com/dopesky/laravel-api"}' \
+  dopesky/laravel-api my-api dev-main
+cd my-api
 composer dev
 ```
 
-`composer setup` installs dependencies, creates `.env` if missing, generates
-an application key and runs migrations. Use it for initial setup only:
-rerunning it replaces the application key and migrates the configured database.
+Composer creates `.env`, generates the application key and runs migrations
+against a local SQLite database. `composer dev` starts the HTTP server.
 
-`composer dev` runs the HTTP server at `http://localhost:8000`. To process
-queued jobs or follow logs, run these in separate terminals as needed:
+## Try the API
+
+In another terminal, request the example endpoint:
 
 ```sh
-php artisan queue:listen --tries=1 --timeout=0
-php artisan pail --timeout=0
+curl http://localhost:8000/v1
 ```
 
-## Endpoints
+```json
+{"text":"Hello, World!"}
+```
 
-- `GET /v1` returns `{"text":"Hello, World!"}`.
-- `GET /up` checks application health.
+Define routes in [routes/api.php](routes/api.php). The starter uses `/v1`
+instead of `/api/v1` and returns JSON errors even without an `Accept` header.
+Use `GET /up` for health checks.
 
-API routes are defined in [routes/api.php](routes/api.php) without an `/api`
-prefix. Exceptions render as JSON even without an `Accept` header.
+## Development
 
-## Code quality
-
-Run these commands from the starter directory:
+Run these commands from the project root. Start the queue listener and log
+viewer in separate terminals if needed.
 
 | Command | Purpose |
 | --- | --- |
 | `composer format` | Apply Laravel Pint formatting to PHP files. |
-| `composer analyse` | Run PHPStan with Larastan at level 10 on all PHP files except dependencies (`vendor`), cache (`bootstrap/cache`) and runtime files (`storage`). |
+| `composer analyse` | Run static analysis using [phpstan.neon](phpstan.neon). |
 | `composer test` | Run Pest with an in-memory SQLite database. |
 | `composer check` | Check formatting without rewriting files, then run static analysis and tests. |
+| `php artisan queue:listen --tries=1 --timeout=0` | Process queued jobs. |
+| `php artisan pail --timeout=0` | Follow application logs. |
+
+If you cloned the repository instead of using `create-project`, run
+`composer setup` once before `composer dev`. Don't run it on an existing
+installation: it replaces the application key and migrates the configured database.
