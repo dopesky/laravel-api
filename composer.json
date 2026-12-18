@@ -1,11 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "dopesky/laravel-api",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A minimal, modular, API-first Laravel starter kit.",
     "keywords": [
+        "dopesky",
         "laravel",
-        "framework"
+        "api",
+        "starter-kit"
     ],
     "license": "MIT",
     "require": {
@@ -15,6 +17,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.0",
         "laravel/boost": "^2.2",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
@@ -41,13 +44,18 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install --ignore-scripts",
-            "npm run build"
+            "@php artisan migrate --force"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan dev"
+            "@php artisan serve"
+        ],
+        "format": "pint",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "check": [
+            "pint --test",
+            "@analyse",
+            "@test"
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
