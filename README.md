@@ -7,14 +7,24 @@ or Node.js. It includes Pest, Laravel Pint and Larastan at level 10.
 
 You'll need PHP 8.4.1 or newer, Composer 2 and the PDO SQLite extension.
 
-Install the latest `main` branch directly from GitHub into a new directory
-called `my-api`:
+Install [dopesky/laravel-api](https://packagist.org/packages/dopesky/laravel-api)
+with the Laravel CLI:
 
 ```sh
-composer create-project --prefer-dist \
-  --repository='{"type":"vcs","url":"https://github.com/dopesky/laravel-api"}' \
-  dopesky/laravel-api my-api dev-main
+laravel new my-api --using=dopesky/laravel-api --no-node
+```
+
+Or install the latest development version with Composer:
+
+```sh
+composer create-project dopesky/laravel-api my-api dev-main
+```
+
+After either installation, verify the project and start the server:
+
+```sh
 cd my-api
+composer check
 composer dev
 ```
 
@@ -51,6 +61,11 @@ viewer in separate terminals if needed.
 | `php artisan queue:listen --tries=1 --timeout=0` | Process queued jobs. |
 | `php artisan pail --timeout=0` | Follow application logs. |
 
-If you cloned the repository instead of using `create-project`, run
+The Laravel CLI runs `pest --init` during installation. The starter provides
+[a health check](tests/Feature/ExampleTest.php) and
+[a user serialization test](tests/Unit/ExampleTest.php) at Pest's default
+paths so it skips generating placeholder tests.
+
+If you cloned the repository instead of using either command above, run
 `composer setup` once before `composer dev`. Don't run it on an existing
 installation: it replaces the application key and migrates the configured database.
